@@ -43,31 +43,68 @@ project/
 
 ## インストール
 
-<idx>Python</idx> 3.10以上が必要。追加パッケージは不要（標準ライブラリのみ）。
+<idx>Python</idx> ３.10以上が必要。追加パッケージは不要（標準ライブラリのみ）。
 
-このリポジトリをクローンし、`~/bin`（PATHの通ったディレクトリ）に
-`md2pdf` と `md2tex` のシンボリックリンクを張るのがおすすめ。
+まずこのリポジトリをクローンする。以降、想定する使い方は3ケース。
 
 ```sh
 git clone <このリポジトリのURL> ~/src/md2tex
+```
+
+`md2pdf` はコマンドがシンボリックリンクでも**リンクを辿って本体の場所を解決**し、
+その隣にある `md2tex.py` / `fonts/` / `main.tex` を自動で参照する。
+そのためリンクを張るだけで動き、フォントやスタイルを別途コピーする必要はない。
+
+> [!NOTE]
+> `fonts` と `main.tex` はリポジトリ同梱のシンボリックリンク
+> （それぞれ `oreilly_style_fonts/`・`oreilly_style_main_B5.tex` を指す）。
+> クローンすればそのまま解決される。
+
+### ケース1: 個人利用（`~/bin` にリンク・おすすめ）
+
+`~/bin`（PATHの通ったディレクトリ）に `md2pdf` / `md2tex` のリンクを2本張る。
+`git pull` すれば更新も自動で反映される。
+
+```sh
 ln -s ~/src/md2tex/md2pdf.sh ~/bin/md2pdf
 ln -s ~/src/md2tex/md2tex.py ~/bin/md2tex
 ```
 
-`md2pdf` はリンクを辿ってスクリプト本体の場所を解決し、その隣にある
-`md2tex.py` / `fonts/` / `main.tex` を自動で参照する。よって
-リンクを2本張るだけでよく、フォントやスタイルを別途コピーする必要はない。
-リポジトリ内で `git pull` すれば更新も自動で反映される。
+### ケース2: システムワイド導入（`install.sh`）
 
-> [!NOTE]
-> `fonts` と `main.tex` はリポジトリに同梱のシンボリックリンク
-> （それぞれ `oreilly_style_fonts/`・`oreilly_style_main_B5.tex` を指す）。
-> クローンすればそのまま解決されるので、追加のコピーは不要。
+複数ユーザーで共有する場合は、同梱の `install.sh` で
+本体を `/usr/local/lib/md2tex`（既定）へコピーし、`/usr/local/bin` に
+コマンドのリンクを張る。
 
-`~/bin` を使わずリポジトリのディレクトリ自体を PATH に追加してもよいが、
-その場合コマンド名は `md2pdf.sh` / `md2tex.py` になる。
+```sh
+cd ~/src/md2tex
+sudo ./install.sh                     # /usr/local に導入
+sudo PREFIX=/opt/md2tex ./install.sh  # 導入先を変えたいとき（例: /opt）
+sudo ./install.sh uninstall           # 削除
+```
 
-<idx>Mermaid</idx>ダイアグラムを使う場合は `mmdc` を追加インストールする：
+導入先の `bin/` が PATH に含まれていることを確認する。
+
+### ケース3: 書籍プロジェクトで使う（`main.tex` + `Makefile`）
+
+複数章をまとめて1冊のPDFにする場合は、プロジェクトディレクトリに
+スタイルとフォントのリンクを張り、`Makefile` と `body.tex` を持ち込む。
+
+```sh
+cd ~/mybook
+ln -s ~/src/md2tex/main.tex .    # 共有スタイル（プリアンブル）
+ln -s ~/src/md2tex/fonts  .      # フォント一式
+cp   ~/src/md2tex/Makefile .     # そのまま使う
+cp   ~/src/md2tex/body.tex .     # 章構成に合わせて編集する
+```
+
+`body.tex` を開き、章の `\include{}` を自分の構成に合わせて書き換える。
+あとは `make` で全 `.md` を変換してPDFを生成する（詳細は後述の
+「Makefileとの組み合わせ」を参照）。
+
+---
+
+<idx>Mermaid</idx>ダイアグラムを使う場合は、いずれのケースでも `mmdc` を追加インストールする：
 
 ```sh
 npm install -g @mermaid-js/mermaid-cli
@@ -331,7 +368,7 @@ lualatex main.tex
 
 ## 動作環境
 
-- <idx>Python</idx> 3.10以上
+- <idx>Python</idx> ３.10以上
 - <idx>TeXLive</idx> 2023以上（LuaLaTeX / upmendex）
 - mmdc（<idx>Mermaid CLI</idx>）— オプション
 - `oreilly_style_fonts/` — フォント一式（`fonts/` にコピーして使う）
