@@ -1,0 +1,64 @@
+%========================== this file includes all contents for the book ===============
+
+
+% --------------------
+% タイトル情報
+% --------------------
+\title{md2pdf: create PDF from Markdown file}
+\author{遠藤　暁}
+\date{\today}
+
+
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+
+
+% ====================
+% 前付（前書き）
+% ====================
+% ※ \frontmatter 中はページ番号がローマ数字になる。
+%    preface.md の先頭は "# 前書き"（#1本）なので、
+%    Pandoc が \chapter{前書き} に変換する。
+% ====================
+\frontmatter
+%\include{preface}
+
+
+% ====================
+% 本文
+% ====================
+\mainmatter
+
+
+\include{README}   
+
+\include{ch1test}   % TEST CHAPTER
+\include{ch2note}   % TEST CHAPTER for NOTE/TIP/WARNING
+\include{ch3mermaid}   % TEST CHAPTER for mermaid
+
+
+% --------------------
+% 付録
+% --------------------
+\appendix
+%\include{appendix}
+
+% --------------------
+% Index
+% --------------------
+\printindex
+
+
+% --------------------
+% あとがき
+% --------------------
+\backmatter
+%\include{afterword}
+
+
+\end{document}
+

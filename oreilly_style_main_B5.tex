@@ -1,0 +1,269 @@
+% main.tex for OReilly style books
+
+% using B5paper for books by OReilly, or using A5paper for Amazon KDP with Oreilly style
+\documentclass[b5paper, twoside, openany]{ltjsbook} %b5paper
+%%  \documentclass[a5paper, twoside, openany]{ltjsbook} % a5paper
+
+
+% --------------------
+% パッケージ
+% --------------------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{makecell} % 複数行セルを上揃え（\makecell[tl]）にする
+\usepackage{calc}
+\usepackage[unicode,hidelinks,hypertexnames=false]{hyperref}
+\usepackage[most]{tcolorbox}
+\usepackage{xfp}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage{makeidx}
+\makeindex
+
+% --------------------
+% 章・節見出しのカスタマイズ（オライリースタイル再現）
+% --------------------
+\usepackage{indentfirst} % 章の直後の段落でもインデント（字下げ）を維持
+\usepackage{titlesec}
+
+% カウンターの表記変更（「第1章」ではなく「1」にするのがオライリー流）
+\renewcommand{\thechapter}{\arabic{chapter}} % 章番号を数字だけにする（1, 2, 3...）
+
+% 章（Chapter）見出しのデザイン定義
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\bfseries\huge} % サンセリフ・太字・巨大
+  {\titlerule[1.5pt]\vspace{4pt}\Large CHAPTER \thechapter} % 上の太線 と「CHAPTER 1」
+  {0pt} % ラベルと見出し文字列の間の余白
+  {\vspace{4pt}} % 見出し文字列直前の調整
+  [\vspace{8pt}{\titlerule[0.5pt]}\vspace{20pt}] % 下の細線 と 本文までの余白
+
+% 節（Section）見出しのデザイン定義
+\titleformat{\section}
+  {\normalfont\sffamily\bfseries\Large}
+  {\thesection}
+  {1em}
+  {}
+
+% 項（Subsection）見出しのデザイン定義
+\titleformat{\subsection}
+  {\normalfont\sffamily\bfseries\large}
+  {\thesubsection}
+  {1em}
+  {}
+
+% --------------------
+% Float パラメータ調整
+% --------------------
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{5}
+\setcounter{totalnumber}{10}
+
+% --------------------
+% ページ余白設定（B5判・製本用）
+% --------------------
+% COMMENT OUT following lines to use A5
+\usepackage[%
+  b5paper, % 明示的にB5を指定
+  top=24mm,
+  bottom=25mm,%
+  inner=25mm,%
+  outer=20mm,%
+  headheight=16pt,%
+  footskip=10mm,%
+  headsep=7mm%
+]{geometry}
+
+% --------------------
+% ページ余白設定（KDP A5判・製本用に最適化）
+% --------------------
+% COMMENT OUT following lines to use B5
+%%  \usepackage[%
+%%    a5paper, % 明示的にA5を指定
+%%    top=20mm, % A5に合わせて少しコンパクトに
+%%    bottom=20mm,
+%%    inner=23mm, % KDPはページ数が多いと綴じ代（内側）が必要。200〜300Pを想定して厚めに確保
+%%    outer=17mm, % 外側余白
+%%    headheight=16pt,
+%%    footskip=10mm,
+%%    headsep=6mm
+%%  ]{geometry}
+
+
+
+% --------------------
+% LuaLaTeX / フォント設定
+% --------------------
+\usepackage{luatexja-fontspec}
+
+\newcommand{\FontPath}{./fonts/}
+
+% 日本語本文（明朝）/ 太字は自動でゴシック
+\setmainjfont[
+  Path = \FontPath,
+  UprightFont = NotoSerifJP-Regular.ttf,
+  BoldFont = NotoSansJP-Regular.ttf   %% 変更した：Bold --> Medium --> Regular
+]{Noto Serif JP}
+
+% 日本語見出し（ゴシック）
+\setsansjfont[
+  Path = \FontPath,
+  UprightFont = NotoSansJP-Regular.ttf,
+  BoldFont = NotoSansJP-Bold.ttf
+]{Noto Sans JP}
+
+% 欧文本文（セリフ）/ 太字の時は自動でサンセリフに変更
+\setmainfont[
+  Path = \FontPath,
+  UprightFont = CrimsonPro-Regular.ttf,
+  BoldFont = texgyreheros-regular.otf,  % changed bold -> regular
+  ItalicFont = CrimsonPro-Italic.ttf,
+  Scale = 1.05
+]{Crimson Pro}
+
+% 欧文見出し（サンセリフ：Helvetica系）
+\setsansfont[
+  Path = \FontPath,
+  UprightFont = texgyreheros-regular.otf,
+  BoldFont = texgyreheros-bold.otf
+]{TeX Gyre Heros}
+
+% 等幅（欧文コード：タイプライター風 Courier Prime）
+\setmonofont[
+  Path = \FontPath,
+  UprightFont = CourierPrime-Regular.ttf,
+  BoldFont    = CourierPrime-Bold.ttf,
+  ItalicFont  = CourierPrime-Italic.ttf,
+  Scale       = MatchLowercase
+]{Courier Prime}
+
+% 日本語等幅（和文コメント：ガタツキ防止用）
+\newjfontfamily\jttfamily[
+  Path = \FontPath,
+  UprightFont = NotoSansJP-Regular.ttf,
+  BoldFont    = NotoSansJP-Bold.ttf,
+  Scale       = MatchLowercase
+]{Noto Sans JP}
+
+\linespread{1.2} % ★オライリー本の凝縮感を出すため1.2に調整
+
+% --------------------
+% listings（コードブロック）設定
+% --------------------
+\lstdefinelanguage{JavaScript}{
+  keywords={break,case,catch,continue,debugger,default,delete,do,else,
+    finally,for,function,if,in,instanceof,new,return,switch,this,throw,
+    try,typeof,var,let,const,void,while,with,class,export,extends,
+    import,super,yield,async,await,of},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]",
+  morestring=[b]',
+  morestring=[b]`,
+}
+
+
+% --------------------
+% listings（コードブロック）設定（日本語バランス調整版）
+% --------------------
+\lstset{
+  % ★重要: \jttfamilyをここに戻し、さらに日本語のズレを防ぐ zrtexlayout 相当の等幅処理を適用
+  basicstyle=\ttfamily\jttfamily\small,
+  columns=fixed,            % ★文字の幅を強制固定してガタツキを防ぐ
+  basewidth=0.5em,          % ★半角英数1文字の幅
+  backgroundcolor=\color{gray!2},
+  frame=tb,
+  framerule=0.6pt,
+  rulecolor=\color{black!70},
+  framesep=8pt,
+  xleftmargin=10pt,
+  xrightmargin=10pt,
+  breaklines=true,
+  extendedchars=true,
+  % ★重要: コメント部分だけ「日本語ゴシック＋欧文Courier斜体」にする
+  keywordstyle=\ttfamily,
+  commentstyle=\color{gray}\itshape\jttfamily,
+  showstringspaces=false,
+  keepspaces=true
+}
+
+% \LTcaptype{none} がカウンタ 'none' を要求するため定義する
+\newcounter{none}
+
+\renewcommand{\headfont}{\sffamily\bfseries}
+
+% --------------------
+% NOTE / TIP / WARNING 環境（オライリー風コラム枠）
+% --------------------
+\tcbset{
+  oreillybox/.style={
+    colback=white,
+    colframe=black!70,
+    leftrule=2.5pt,
+    rightrule=0pt,
+    toprule=0pt,
+    bottomrule=0pt,
+    sharp corners,
+    breakable,
+    enhanced,
+    before skip=12pt,
+    after skip=12pt,
+    left=12pt,
+    right=10pt,
+    top=6pt,
+    bottom=6pt,
+    fontupper=\small
+  }
+}
+
+% quote: 汎用ボックス（ラベルなし）
+\renewenvironment{quote}
+  {\begin{tcolorbox}[oreillybox]\par\vspace{3pt}}
+  {\end{tcolorbox}}
+
+% note: NOTE ラベル付き
+\newenvironment{note}
+  {\begin{tcolorbox}[oreillybox]\textsf{\textbf{NOTE:}}\par\vspace{3pt}}
+  {\end{tcolorbox}}
+
+% tip: TIP ラベル付き
+\newenvironment{tip}
+  {\begin{tcolorbox}[oreillybox]\textsf{\textbf{TIP:}}\par\vspace{3pt}}
+  {\end{tcolorbox}}
+
+% warning: WARNING ラベル付き
+\newenvironment{warning}
+  {\begin{tcolorbox}[oreillybox]\textsf{\textbf{WARNING:}}\par\vspace{3pt}}
+  {\end{tcolorbox}}
+
+% --------------------
+% ヘッダー・マークのカスタマイズ（「第」と「章」を消す設定）
+% --------------------
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}{}}
+
+
+% --------------------
+% ヘッダー・フッター（左右交互・オライリー仕様）
+% --------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\sffamily\bfseries\thepage}
+\fancyhead[RE]{\sffamily\small\leftmark}
+\fancyhead[LO]{\sffamily\small\rightmark}
+\fancyhead[RO]{\sffamily\bfseries\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ==============================================================================
+% The body.tex has all contents
+% ==============================================================================
+\include{body}
+% ==============================================================================
