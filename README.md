@@ -1,7 +1,7 @@
 # md2pdf / md2tex
 
 MarkdownファイルからPDFを1コマンドで生成するツールセット。
-技術書の執筆を「Markdownで書き・<idx>LuaLaTeX</idx>で組版する」ワークフローのために設計した。
+技術書の執筆を「Markdownで書き・<idx>LuaLaTeX</idx>LuaLaTeXで組版する」ワークフローのために設計した。
 
 - **md2pdf** — メインコマンド。MDファイルを受け取り、PDFを出力する
 - **md2tex** — md2pdfが内部で使うMarkdown→LaTeX変換スクリプト。単体でも使える
@@ -15,11 +15,11 @@ MarkdownファイルからPDFを1コマンドで生成するツールセット�
 
 ### なぜPandocを使わないか
 
-<idx>Pandoc</idx>は汎用性のために多数のマクロを自動挿入する。変換結果のTeXファイルは複雑になり、
+Pandoc<idx>Pandoc</idx>は汎用性のために多数のマクロを自動挿入する。変換結果のTeXファイルは複雑になり、
 後から手で修正しにくい。md2tex は「使った記法だけを変換する」という方針で、
 出力がシンプルで読みやすい。
 
-問題が起きたときも、400行以下のスクリプトであれば自分で追える。
+問題が起きたときも、500行のスクリプトであれば自分で追える。
 
 ### ファイル構成の考え方
 
@@ -43,7 +43,7 @@ project/
 
 ## インストール
 
-<idx>Python</idx> ３.10以上が必要。追加パッケージは不要（標準ライブラリのみ）。
+<idx>Python</idx> Python ３.10以上が必要。追加パッケージは不要（標準ライブラリのみ）。
 
 まずこのリポジトリをクローンする。以降、想定する使い方は3ケース。
 
@@ -104,7 +104,7 @@ cp   ~/src/md2tex/body.tex .     # 章構成に合わせて編集する
 
 ---
 
-<idx>Mermaid</idx>ダイアグラムを使う場合は、いずれのケースでも `mmdc` を追加インストールする：
+<idx>Mermaid</idx> Mermaidダイアグラムを使う場合は、いずれのケースでも `mmdc` を追加インストールする：
 
 ```sh
 npm install -g @mermaid-js/mermaid-cli
@@ -124,7 +124,7 @@ md2pdf chapter1.md        # -> chapter1.pdf（同じディレクトリに出力�
 
 1. `md2tex.py` で `.md` → `.tex` に変換（本文を `content.tex` に出力）
 2. スクリプト本体の隣にある共有スタイル `main.tex`（B5判・オライリースタイル）を使う
-3. <idx>LuaLaTeX</idx> でコンパイル（<idx>索引</idx>があれば upmendex → 再コンパイル）
+3. <idx>LuaLaTeX</idx> LuaLaTeX でコンパイル（<idx>索引</idx> 索引があれば upmendex → 再コンパイル）
 4. 生成した PDF を元の `.md` と同じディレクトリに保存
 
 > [!NOTE]
@@ -162,7 +162,7 @@ md2tex --top-level section ch1sec1.md
 
 ## Makefileとの組み合わせ（書籍プロジェクト）
 
-<idx>Makefile</idx>と組み合わせることで、`make` 1コマンドでMDの変換からPDF生成まで一括実行できる。
+<idx>Makefile</idx>Makefileと組み合わせることで、`make` 1コマンドでMDの変換からPDF生成まで一括実行できる。
 
 ```make
 MD_FILES := $(shell find . -name "*.md")
@@ -221,7 +221,7 @@ clean:
 
 ### コードブロック
 
-言語を指定すると<idx>listings</idx>パッケージでシンタックスハイライトが有効になる。
+言語を指定すると<idx>listings</idx>listingsパッケージでシンタックスハイライトが有効になる。
 
 ```sh
 git switch -c feature/new-chapter
@@ -274,7 +274,7 @@ graph LR
 
 ### リスト
 
-<idx>箇条書き</idx>・<idx>番号付きリスト</idx>・混在ネストに対応する。
+<idx>箇条書き</idx>箇条書き・<idx>番号付きリスト</idx>番号付きリスト・混在ネストに対応する。
 
 **箇条書き（itemize）**
 
@@ -312,7 +312,7 @@ graph LR
 
 ### NOTE / TIP / WARNING
 
-<idx>GitHub Alert</idx>記法をそのまま使える。
+<idx>GitHub Alert</idx>GitHub Alert記法をそのまま使える。
 
 > [!NOTE]
 > これは補足情報や注記を書く欄です。
@@ -368,7 +368,7 @@ lualatex main.tex
 
 ## 動作環境
 
-- <idx>Python</idx> ３.10以上
-- <idx>TeXLive</idx> 2023以上（LuaLaTeX / upmendex）
-- mmdc（<idx>Mermaid CLI</idx>）— オプション
+- <idx>Python</idx> Python ３.10以上
+- <idx>TeXLive</idx> MacTeX 2023以上（LuaLaTeX / upmendex）, Linux/Windowsも可能
+- mmdc（<idx>Mermaid CLI</idx>Mermaid CLI）— オプション
 - `oreilly_style_fonts/` — フォント一式（`fonts/` にコピーして使う）
