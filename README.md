@@ -76,10 +76,13 @@ Windows では <idx>WSL</idx>WSL2 上の Linux（Ubuntu 等）で動かす。
 
    ```sh
    sudo apt update
-   sudo apt install -y texlive-full python3 git
+   sudo apt install -y texlive-full python3 git make
    # 最小構成でよければ texlive-full の代わりに:
-   # sudo apt install -y texlive-luatex texlive-lang-japanese texlive-latex-extra latexmk python3 git
+   # sudo apt install -y texlive-luatex texlive-lang-japanese texlive-latex-extra latexmk python3 git make
    ```
+
+   > [!NOTE]
+   > `make` は Ubuntu に既定で入っていないので明示的に入れる（ケース3で使う）。
 
 3. **WSL の Linux 側（`~/…`）にクローンする。** `/mnt/c/…`（Windows ドライブ）は
    避ける — シンボリックリンク（`fonts`・`main.tex`）が壊れやすく、改行コードの
