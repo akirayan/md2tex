@@ -1,0 +1,15 @@
+# テキストは自動判定してリポジトリには LF で格納する
+* text=auto
+
+# スクリプトは全プラットフォームで必ず LF で取り出す。
+# （Windows の git で clone しても CRLF 化させない＝WSL の bash/python が
+#  シェバングを "^M" 付きで読んで失敗するのを防ぐ）
+*.sh     text eol=lf
+*.py     text eol=lf
+Makefile text eol=lf
+
+# バイナリは改行変換の対象外（フォント・PDF・画像の破損防止）
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.png binary

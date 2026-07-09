@@ -60,6 +60,47 @@ git clone <このリポジトリのURL> ~/src/md2tex
 > （それぞれ `oreilly_style_fonts/`・`oreilly_style_main_B5.tex` を指す）。
 > クローンすればそのまま解決される。
 
+### Windows の場合（WSL）
+
+Windows では <idx>WSL</idx>WSL2 上の Linux（Ubuntu 等）で動かす。
+フォントは同梱なので、Linux 版 TeX を入れればそのまま使える。
+
+1. WSL2 と Ubuntu を導入する（PowerShell を管理者で）。
+
+   ```powershell
+   wsl --install
+   ```
+
+2. Ubuntu を開き、TeX と Python・git を入れる。日本語 <idx>LuaLaTeX</idx>LuaLaTeX
+   （`luatexja`）と `upmendex` が必要。確実なのは全部入りの `texlive-full`：
+
+   ```sh
+   sudo apt update
+   sudo apt install -y texlive-full python3 git
+   # 最小構成でよければ texlive-full の代わりに:
+   # sudo apt install -y texlive-luatex texlive-lang-japanese texlive-latex-extra latexmk python3 git
+   ```
+
+3. **WSL の Linux 側（`~/…`）にクローンする。** `/mnt/c/…`（Windows ドライブ）は
+   避ける — シンボリックリンク（`fonts`・`main.tex`）が壊れやすく、改行コードの
+   事故も起きる。
+
+   ```sh
+   git clone <このリポジトリのURL> ~/src/md2tex
+   ```
+
+4. あとは Linux と同じ。下の**ケース1〜3**の手順をそのまま WSL 内で実行する。
+
+> [!NOTE]
+> このリポジトリは `.gitattributes` で `.sh` / `.py` / `Makefile` を必ず LF で
+> 取り出すよう指定している。Windows の git（`core.autocrlf=true`）でクローンしても
+> スクリプトが CRLF 化せず、WSL の bash で `bad interpreter: ...^M` にならない。
+> macOS・Linux はもともと LF なので影響はない。
+
+> [!TIP]
+> エディタは Windows 側の VS Code から「WSL」拡張で開くと、Linux 側のファイルを
+> そのまま編集できる。
+
 ### ケース1: 個人利用（`~/bin` にリンク・おすすめ）
 
 `~/bin`（PATHの通ったディレクトリ）に `md2pdf` / `md2tex` のリンクを2本張る。
@@ -109,6 +150,12 @@ cp   ~/src/md2tex/body.tex .     # 章構成に合わせて編集する
 ```sh
 npm install -g @mermaid-js/mermaid-cli
 ```
+
+> [!NOTE]
+> WSL/Linux では `mmdc` が内部で使う Chromium の依存ライブラリが必要な場合がある
+> （不足すると図の生成に失敗する）。その場合は次を入れる：
+> `sudo apt install -y libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libgbm1 libasound2`。
+> なお `mmdc` が無い・失敗した場合はコードブロックにフォールバックし、PDF 生成自体は続行する。
 
 ---
 
@@ -369,6 +416,6 @@ lualatex main.tex
 ## 動作環境
 
 - <idx>Python</idx> Python ３.10以上
-- <idx>TeXLive</idx> MacTeX 2023以上（LuaLaTeX / upmendex）, Linux/Windowsも可能
+- <idx>TeXLive</idx> MacTeX 2023以上（LuaLaTeX / upmendex）。Linux も可、Windows は WSL2 経由
 - mmdc（<idx>Mermaid CLI</idx>Mermaid CLI）— オプション
-- `oreilly_style_fonts/` — フォント一式（`fonts/` にコピーして使う）
+- `oreilly_style_fonts/` — フォント一式（リポジトリ同梱。`fonts/` から自動参照される）
