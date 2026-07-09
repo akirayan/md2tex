@@ -151,8 +151,14 @@ cp   ~/src/md2tex/body.tex .     # 章構成に合わせて編集する
 <idx>Mermaid</idx> Mermaidダイアグラムを使う場合は、いずれのケースでも `mmdc` を追加インストールする：
 
 ```sh
-npm install -g @mermaid-js/mermaid-cli
+sudo apt install -y nodejs npm
+sudo npm install -g @mermaid-js/mermaid-cli
 ```
+
+> [!NOTE]
+> snap 版（`snap install mermaid-cli`）は避ける。コマンド名が `mmdc` にならず、
+> サンドボックスで `md2pdf` の一時ディレクトリにアクセスできないため動かない。
+> 上記の npm 版を使うこと。
 
 > [!NOTE]
 > WSL/Linux では `mmdc` が内部で使う Chromium の依存ライブラリが必要な場合がある
